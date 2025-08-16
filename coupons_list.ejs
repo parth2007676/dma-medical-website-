@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dhanuka Medical Agency - Gorakhpur</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="/"><img src="/logo.svg" alt="DMA logo"/> Dhanuka Medical Agency <span class="badge">Gorakhpur</span></a>
+      <div class="stack">
+        <div class="flex">
+          <strong>Call:</strong> <a href="tel:9450886893">9450886893</a> &nbsp;|&nbsp;
+          <a href="tel:9839525840">9839525840</a>
+        </div>
+        <small>B9 Malav Bhavan, 1st Floor, Bhalotiya Market, Golghar, Gorakhpur</small>
+      </div>
+      <div>
+        <a class="btn secondary" href="/cart">Cart</a>
+        <% if (authenticated) { %>
+          <form style="display:inline" action="/admin/logout" method="post"><button class="btn danger">Logout</button></form>
+        <% } else { %>
+          <a class="btn" href="/admin/login">Admin</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <% if (flash) { %>
+    <div class="alert <%= flash.type %> mt-4"><%= flash.message %></div>
+  <% } %>
+  <div class="flex mt-6" style="justify-content:space-between;">
+  <h2>Coupons</h2>
+</div>
+
+<div class="card mt-4">
+  <h3>Create Coupon</h3>
+  <form class="grid mt-2" style="grid-template-columns: repeat(5, 1fr); gap:12px;" method="post" action="/admin/coupons">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+    <div class="stack"><label>Code</label><input type="text" name="code" required/></div>
+    <div class="stack"><label>Type</label>
+      <select name="type">
+        <option value="percent">percent</option>
+        <option value="flat">flat</option>
+      </select>
+    </div>
+    <div class="stack"><label>Value</label><input type="number" step="0.01" name="value" required/></div>
+    <div class="stack"><label>Active</label><input type="checkbox" name="active" checked/></div>
+    <div class="stack"><label>Expires At</label><input type="datetime-local" name="expires_at"/></div>
+    <div style="grid-column: 1 / -1;"><button class="btn" type="submit">Create</button></div>
+  </form>
+</div>
+
+<table class="table mt-4">
+  <tr><th>ID</th><th>Code</th><th>Type</th><th>Value</th><th>Active</th><th>Expires</th><th>Actions</th></tr>
+  <% coupons.forEach(c => { %>
+    <tr>
+      <td><%= c.id %></td>
+      <td><%= c.code %></td>
+      <td><%= c.type %></td>
+      <td><%= c.value %></td>
+      <td><%= c.active ? 'Yes' : 'No' %></td>
+      <td><%= c.expires_at || '-' %></td>
+      <td>
+        <form style="display:inline" method="post" action="/admin/coupons/<%= c.id %>/delete">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+          <button class="btn danger" onclick="return confirm('Delete this coupon?')" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+  <% }) %>
+</table>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="flex" style="justify-content:space-between; align-items:flex-start;">
+      <div>
+        <strong>Dhanuka Medical Agency</strong><br/>
+        B9 Malav Bhavan, 1st Floor, Bhalotiya Market, Golghar, Gorakhpur<br/>
+        Phone: 9450886893, 9839525840<br/>
+        Delivery: Gorakhpur city PINs only | Payment: Cash on Delivery
+      </div>
+      <div>
+        <div>© <%= new Date().getFullYear() %> DMA</div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

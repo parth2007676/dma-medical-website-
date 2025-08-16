@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dhanuka Medical Agency - Gorakhpur</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="/"><img src="/logo.svg" alt="DMA logo"/> Dhanuka Medical Agency <span class="badge">Gorakhpur</span></a>
+      <div class="stack">
+        <div class="flex">
+          <strong>Call:</strong> <a href="tel:9450886893">9450886893</a> &nbsp;|&nbsp;
+          <a href="tel:9839525840">9839525840</a>
+        </div>
+        <small>B9 Malav Bhavan, 1st Floor, Bhalotiya Market, Golghar, Gorakhpur</small>
+      </div>
+      <div>
+        <a class="btn secondary" href="/cart">Cart</a>
+        <% if (authenticated) { %>
+          <form style="display:inline" action="/admin/logout" method="post"><button class="btn danger">Logout</button></form>
+        <% } else { %>
+          <a class="btn" href="/admin/login">Admin</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <% if (flash) { %>
+    <div class="alert <%= flash.type %> mt-4"><%= flash.message %></div>
+  <% } %>
+  <h2 class="mt-6">Checkout (COD)</h2>
+<p>Delivery available only in Gorakhpur serviceable PIN codes.</p>
+<div class="grid mt-4" style="grid-template-columns:1.5fr 1fr;">
+  <div class="card">
+    <form class="stack" method="post" action="/checkout">
+      <div>
+        <label>Name</label>
+        <input type="text" name="name" required/>
+      </div>
+      <div>
+        <label>Phone</label>
+        <input type="tel" name="phone" required/>
+      </div>
+      <div>
+        <label>Address</label>
+        <textarea name="address" required rows="3"></textarea>
+      </div>
+      <div class="flex">
+        <div style="flex:1">
+          <label>City</label>
+          <input type="text" name="city" required value="Gorakhpur"/>
+        </div>
+        <div style="flex:1">
+          <label>Pincode</label>
+          <input type="text" name="pincode" required placeholder="<%= pincodes.join(', ') %>"/>
+        </div>
+      </div>
+      <button class="btn" type="submit">Place Order (Cash on Delivery)</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Order Summary</h3>
+    <ul>
+    <% cart.forEach(i => { %>
+      <li><%= i.qty %> × <%= i.name %></li>
+    <% }) %>
+    </ul>
+    <% if (globalDisc && Number(globalDisc) > 0) { %>
+      <div class="badge">Global Discount: <%= globalDisc %>%</div>
+    <% } %>
+    <% if (coupon) { %>
+      <div class="badge">Coupon: <%= coupon.code %></div>
+    <% } %>
+    <div class="mt-4"><strong>Total Discount:</strong> ₹<%= totals.discount_total.toFixed(2) %></div>
+    <div class="mt-2"><strong>Grand Total (COD):</strong> ₹<%= totals.grand_total.toFixed(2) %></div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="flex" style="justify-content:space-between; align-items:flex-start;">
+      <div>
+        <strong>Dhanuka Medical Agency</strong><br/>
+        B9 Malav Bhavan, 1st Floor, Bhalotiya Market, Golghar, Gorakhpur<br/>
+        Phone: 9450886893, 9839525840<br/>
+        Delivery: Gorakhpur city PINs only | Payment: Cash on Delivery
+      </div>
+      <div>
+        <div>© <%= new Date().getFullYear() %> DMA</div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

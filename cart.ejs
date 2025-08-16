@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dhanuka Medical Agency - Gorakhpur</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="/"><img src="/logo.svg" alt="DMA logo"/> Dhanuka Medical Agency <span class="badge">Gorakhpur</span></a>
+      <div class="stack">
+        <div class="flex">
+          <strong>Call:</strong> <a href="tel:9450886893">9450886893</a> &nbsp;|&nbsp;
+          <a href="tel:9839525840">9839525840</a>
+        </div>
+        <small>B9 Malav Bhavan, 1st Floor, Bhalotiya Market, Golghar, Gorakhpur</small>
+      </div>
+      <div>
+        <a class="btn secondary" href="/cart">Cart</a>
+        <% if (authenticated) { %>
+          <form style="display:inline" action="/admin/logout" method="post"><button class="btn danger">Logout</button></form>
+        <% } else { %>
+          <a class="btn" href="/admin/login">Admin</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <% if (flash) { %>
+    <div class="alert <%= flash.type %> mt-4"><%= flash.message %></div>
+  <% } %>
+  <h2 class="mt-6">Your Cart</h2>
+<% if (!cart.length) { %>
+  <p>No items in cart.</p>
+<% } else { %>
+<table class="table mt-4">
+  <tr><th>Item</th><th>Qty</th><th>Price</th><th>Discount%</th><th>Line Total</th></tr>
+  <% cart.forEach(i => { 
+       const perMed = (i.price * (i.discount_percent||0) / 100);
+       const after = Math.max(0, i.price - perMed);
+  %>
+    <tr>
+      <td><%= i.name %></td>
+      <td><%= i.qty %></td>
+      <td>₹<%= after.toFixed(2) %> <small class="mrp">₹<%= i.price.toFixed(2) %></small></td>
+      <td><%= i.discount_percent||0 %>%</td>
+      <td>₹<%= (after*i.qty).toFixed(2) %></td>
+    </tr>
+  <% }) %>
+</table>
+
+<div class="mt-4">
+  <strong>Subtotal:</strong> ₹<%= subtotal.toFixed(2) %>
+</div>
+
+<div class="mt-4">
+  <form class="flex" action="/cart/apply-coupon" method="post">
+    <input type="text" name="code" placeholder="Have a coupon? Enter code" value="<%= coupon ? coupon.code : '' %>"/>
+    <button class="btn" type="submit">Apply</button>
+  </form>
+</div>
+
+<div class="mt-4">
+  <a class="btn" href="/checkout">Proceed to Checkout (COD)</a>
+</div>
+<% } %>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="flex" style="justify-content:space-between; align-items:flex-start;">
+      <div>
+        <strong>Dhanuka Medical Agency</strong><br/>
+        B9 Malav Bhavan, 1st Floor, Bhalotiya Market, Golghar, Gorakhpur<br/>
+        Phone: 9450886893, 9839525840<br/>
+        Delivery: Gorakhpur city PINs only | Payment: Cash on Delivery
+      </div>
+      <div>
+        <div>© <%= new Date().getFullYear() %> DMA</div>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
